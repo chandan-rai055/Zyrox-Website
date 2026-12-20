@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Exclude error and verification files from search indexing
+Disallow: /404.html
+Disallow: /google6ea90c105b978e06.html
+
+Sitemap: https://zyroxmediaa.com/sitemap.xml
