@@ -459,6 +459,65 @@
   </script>
 
   <!-- ========================================================================
+       BRANDS WE'VE WORKED WITH (ORBIT SHOWCASE)
+       ======================================================================== -->
+  <section id="zyrox-orbit">
+  <style>
+  #zyrox-orbit{--y:#ffd400;background:radial-gradient(#ffffff0d 1px,transparent 1.5px) 0 0/28px 28px,#121315;color:#f1f1ef;padding:70px 0 40px;overflow:hidden;text-align:center;font-family:Manrope,sans-serif}
+  #zyrox-orbit h2{font:700 clamp(32px,5vw,58px)/1.1 Outfit,sans-serif;margin:0 16px 12px;color:#f1f1ef}
+  #zyrox-orbit h2 span{color:var(--y)}
+  #zyrox-orbit p{color:#a7a7a7;margin:0 16px}
+  #zyrox-orbit .zo-stage{position:relative;height:600px;max-width:1100px;margin:auto}
+  #zyrox-orbit .zo-ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px dashed #ffd40066;border-radius:50%}
+  #zyrox-orbit .zo-core{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:290px;height:290px;border-radius:50%;background:var(--y);border:24px solid #0b0b0c;box-shadow:0 0 90px #ffd40066;display:flex;align-items:center;justify-content:center;z-index:100}
+  #zyrox-orbit .zo-face{width:210px;height:210px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+  #zyrox-orbit .zo-face img{width:78%;height:70%;object-fit:contain;margin:0;animation:zo-pop .5s ease}
+  @keyframes zo-pop{from{opacity:0;transform:scale(.6) rotateY(70deg)}}
+  #zyrox-orbit .zo-name{position:absolute;left:0;right:0;bottom:0;font:600 22px Outfit,sans-serif;color:var(--y)}
+  #zyrox-orbit .zo-sat{position:absolute;left:0;top:0;width:150px;height:104px;box-sizing:border-box;padding:13px;border:0;border-radius:20px;background:#fff;box-shadow:0 18px 36px #000b;cursor:pointer}
+  #zyrox-orbit .zo-sat img{width:100%;height:100%;object-fit:contain;margin:0;display:block}
+  #zyrox-orbit .zo-sat.on{outline:4px solid var(--y)}
+  #zyrox-orbit .zo-sat:focus-visible{outline:4px solid #fff}
+  @media(max-width:600px){#zyrox-orbit .zo-stage{height:460px}#zyrox-orbit .zo-core{width:190px;height:190px;border-width:15px}#zyrox-orbit .zo-face{width:142px;height:142px}#zyrox-orbit .zo-sat{width:94px;height:68px;padding:8px;border-radius:14px}}
+  </style>
+  <h2>Brands we’ve worked with<span>.</span></h2>
+  <p>Tap a logo to bring it to the centre.</p>
+  <div class="zo-stage">
+  <div class="zo-ring"></div><div class="zo-ring"></div>
+  <div class="zo-core"><div class="zo-face"><img alt=""></div></div>
+  <button class="zo-sat" type="button" aria-label="Qurewell Health Science" data-name="Qurewell Health Science"><img src="images/qurewell-logo.png" alt="Qurewell Health Science logo"></button><button class="zo-sat" type="button" aria-label="RAN Works" data-name="RAN Works"><img src="images/ran-works-logo.png" alt="RAN Works logo"></button><button class="zo-sat" type="button" aria-label="Sai Sewa Sansthan" data-name="Sai Sewa Sansthan"><img src="images/sai-sewa-sansthan-logo.png" alt="Sai Sewa Sansthan logo"></button><button class="zo-sat" type="button" aria-label="Gyan" data-name="Gyan"><img src="images/gyan-logo.png" alt="Gyan logo"></button><button class="zo-sat" type="button" aria-label="TryFit" data-name="TryFit"><img src="images/tryfit-logo.png" alt="TryFit logo"></button>
+  <div class="zo-name" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+  var r=document.getElementById('zyrox-orbit'),stage=r.querySelector('.zo-stage'),sats=r.querySelectorAll('.zo-sat'),rings=r.querySelectorAll('.zo-ring'),face=r.querySelector('.zo-face img'),label=r.querySelector('.zo-name');
+  var n=sats.length,step=Math.PI*2/n,a=0,target=null,current=-1,hover=false,last=0;
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(i){if(i===current)return;current=i;var s=sats[i];
+  face.src=s.querySelector('img').src;face.alt=s.dataset.name+' logo';label.textContent=s.dataset.name;
+  face.style.animation='none';face.offsetWidth;face.style.animation='';
+  sats.forEach(function(x,k){x.classList.toggle('on',k===i);});}
+  sats.forEach(function(s,i){
+  s.addEventListener('click',function(){var t=-i*step;target=t+Math.round((a-t)/(Math.PI*2))*Math.PI*2;if(still){a=target;}});
+  s.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')hover=true;});
+  s.addEventListener('pointerleave',function(){hover=false;});});
+  function frame(t){var dt=Math.min(50,t-last);last=t;
+  if(target!==null){a+=(target-a)*0.07;if(Math.abs(target-a)<0.003){a=target;target=null;last=t+1500;}}
+  else if(!still&&!hover&&dt>0){a+=dt*0.00035;}
+  var W=stage.clientWidth,H=stage.clientHeight,sw=sats[0].offsetWidth,rx=Math.min(430,(W-sw*1.15)/2),ry=H*0.29,cy=H*0.5,best=0,max=-2;
+  sats.forEach(function(s,i){var p=a+i*step,d=Math.cos(p),sc=0.72+0.38*(d+1)/2;
+  if(d>max){max=d;best=i;}
+  s.style.transform='translate('+(W/2+Math.sin(p)*rx-sw/2)+'px,'+(cy+d*ry-s.offsetHeight/2)+'px) scale('+sc+')';
+  s.style.zIndex=d>0?200:50;s.style.opacity=0.55+0.45*(d+1)/2;});
+  rings[0].style.width=rx*2+'px';rings[0].style.height=ry*2+'px';
+  rings[1].style.width=rx*1.45+'px';rings[1].style.height=ry*1.45+'px';
+  show(best);requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);
+  })();
+  </script>
+  </section>
+
+  <!-- ========================================================================
        05. SERVICES SECTION (Video 2: Interactive Hover Animations)
        ======================================================================== -->
   <section class="section" id="services">
