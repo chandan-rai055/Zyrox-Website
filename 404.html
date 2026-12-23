@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 - Page Not Found | Zyrox Media</title>
   <meta name="robots" content="noindex, follow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src 'self' https://fonts.gstatic.com https://cdn.fontshare.com data:; img-src 'self' data: https://lh3.googleusercontent.com; connect-src 'self' https://api.web3forms.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23131316'/><path d='M8 9h16l-10 14h10' stroke='%23FFD400' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>">
   <meta name="description" content="The page you are looking for does not exist or has been moved. Explore Zyrox Media services, projects, and contact us.">
   <base href="/">
@@ -41,7 +43,7 @@
         '/faqs': '/services#faqs'
       };
 
-      if (redirects[clean]) {
+      if (Object.prototype.hasOwnProperty.call(redirects, clean)) {
         window.location.replace(redirects[clean]);
       }
     })();
@@ -230,7 +232,7 @@
     </div>
 
     <div class="nf-footer">
-      Need immediate assistance? Call us at <a href="tel:+919455495623">+91 94554 95623</a> or WhatsApp <a href="https://wa.me/919455495623" target="_blank" rel="noopener">instantly</a>.
+      Need immediate assistance? Call us at <a href="tel:+919455495623">+91 94554 95623</a> or WhatsApp <a href="https://wa.me/919455495623" target="_blank" rel="noopener noreferrer">instantly</a>.
     </div>
   </div>
 </body>

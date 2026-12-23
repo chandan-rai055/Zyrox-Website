@@ -9,6 +9,8 @@
   <meta name="description"
     content="Ready to grow? Connect with our marketing agency in Lucknow for a free audit. Located at Levana Cyber Heights, Vibhuti Khand, we build tailored SEO, ads, and web strategies.">
   <meta name="robots" content="index, follow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src 'self' https://fonts.gstatic.com https://cdn.fontshare.com data:; img-src 'self' data: https://lh3.googleusercontent.com; connect-src 'self' https://api.web3forms.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com">
   <link rel="canonical" href="https://zyroxmediaa.com/contact">
   <!-- Open Graph & Twitter -->
   <meta property="og:type" content="website">
@@ -160,7 +162,7 @@
               <use href="#c-arr" />
             </svg>
           </a>
-          <a class="ct-item" href="https://wa.me/919455495623" target="_blank" rel="noopener">
+          <a class="ct-item" href="https://wa.me/919455495623" target="_blank" rel="noopener noreferrer">
             <span class="ct-ico"><svg class="ct-ic">
                 <use href="#c-chat" />
               </svg></span>
@@ -169,7 +171,7 @@
               <use href="#c-arr" />
             </svg>
           </a>
-          <a class="ct-item" href="https://maps.google.com/?q=Levana+Cyber+Heights,+Vibhuti+Khand,+Lucknow,+UP" target="_blank" rel="noopener">
+          <a class="ct-item" href="https://maps.google.com/?q=Levana+Cyber+Heights,+Vibhuti+Khand,+Lucknow,+UP" target="_blank" rel="noopener noreferrer">
             <span class="ct-ico"><svg class="ct-ic">
                 <use href="#c-pin" />
               </svg></span>
@@ -193,12 +195,12 @@
 
           <div class="ct-row">
             <div class="ct-f">
-              <input type="text" id="ct-name" name="name" placeholder=" " required autocomplete="name">
+              <input type="text" id="ct-name" name="name" placeholder=" " required maxlength="100" autocomplete="name">
               <label class="fl" for="ct-name">Your name *</label>
               <span class="ln"></span>
             </div>
             <div class="ct-f">
-              <input type="tel" id="ct-phone" name="phone" placeholder=" " required autocomplete="tel">
+              <input type="tel" id="ct-phone" name="phone" placeholder=" " required maxlength="20" autocomplete="tel">
               <label class="fl" for="ct-phone">Phone / WhatsApp *</label>
               <span class="ln"></span>
             </div>
@@ -206,12 +208,12 @@
 
           <div class="ct-row">
             <div class="ct-f">
-              <input type="email" id="ct-email" name="email" placeholder=" " autocomplete="email">
+              <input type="email" id="ct-email" name="email" placeholder=" " maxlength="120" autocomplete="email">
               <label class="fl" for="ct-email">Email</label>
               <span class="ln"></span>
             </div>
             <div class="ct-f">
-              <input type="text" id="ct-biz" name="business" placeholder=" " autocomplete="organization">
+              <input type="text" id="ct-biz" name="business" placeholder=" " maxlength="120" autocomplete="organization">
               <label class="fl" for="ct-biz">Business name</label>
               <span class="ln"></span>
             </div>
@@ -230,7 +232,7 @@
           </div>
 
           <div class="ct-f">
-            <textarea id="ct-msg" name="message" placeholder=" " rows="3"></textarea>
+            <textarea id="ct-msg" name="message" placeholder=" " rows="3" maxlength="1500"></textarea>
             <label class="fl" for="ct-msg">Tell us about your project</label>
             <span class="ln"></span>
           </div>

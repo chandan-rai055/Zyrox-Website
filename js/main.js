@@ -744,18 +744,31 @@
       contactForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const submitBtn = contactForm.querySelector('button[type="submit"]');
-        const originalText = submitBtn.textContent;
-        submitBtn.textContent = 'Sending Request...';
-        submitBtn.disabled = true;
+        if (submitBtn) {
+          submitBtn.textContent = 'Sending Request...';
+          submitBtn.disabled = true;
+        }
 
         setTimeout(() => {
-          contactForm.innerHTML = `
-            <div style="text-align: center; padding: 30px 10px;">
-              <div style="width: 56px; height: 56px; border-radius: 50%; background: #FFD400; color: #0A0A0B; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 24px;">✓</div>
-              <h3 style="font-size: 1.6rem; color: #F5F3EE; margin-bottom: 12px; font-family: var(--font-display);">Discovery Call Requested!</h3>
-              <p style="color: #A1A1AA; font-size: 0.95rem; line-height: 1.6;">Our strategy team will review your brand details and reach out within 2 hours with audit insights.</p>
-            </div>
-          `;
+          const wrapper = document.createElement('div');
+          wrapper.style.cssText = 'text-align: center; padding: 30px 10px;';
+
+          const check = document.createElement('div');
+          check.style.cssText = 'width: 56px; height: 56px; border-radius: 50%; background: #FFD400; color: #0A0A0B; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 24px;';
+          check.textContent = '\u2713';
+
+          const heading = document.createElement('h3');
+          heading.style.cssText = 'font-size: 1.6rem; color: #F5F3EE; margin-bottom: 12px; font-family: var(--font-display);';
+          heading.textContent = 'Discovery Call Requested!';
+
+          const desc = document.createElement('p');
+          desc.style.cssText = 'color: #A1A1AA; font-size: 0.95rem; line-height: 1.6;';
+          desc.textContent = 'Our strategy team will review your brand details and reach out within 2 hours with audit insights.';
+
+          wrapper.appendChild(check);
+          wrapper.appendChild(heading);
+          wrapper.appendChild(desc);
+          contactForm.replaceChildren(wrapper);
         }, 1000);
       });
     }

@@ -9,6 +9,8 @@
   <meta name="description" content="Zyrox Media is the premier digital marketing agency in Lucknow. We scale local brands with high-ROAS Meta ads, targeted SEO, viral shoots, and custom websites.">
   <meta name="keywords" content="digital marketing agency in lucknow, digital marketing company in lucknow, seo agency in lucknow, social media marketing lucknow, meta ads lucknow, video shoots lucknow, zyrox media">
   <meta name="robots" content="index, follow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src 'self' https://fonts.gstatic.com https://cdn.fontshare.com data:; img-src 'self' data: https://lh3.googleusercontent.com; connect-src 'self' https://api.web3forms.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com">
   <link rel="canonical" href="https://zyroxmediaa.com/">
   <!-- Open Graph & Twitter -->
   <meta property="og:type" content="website">
@@ -882,7 +884,7 @@
      <div class="fd-photo">
       <span>CR</span>
       <!-- Founder Photo -->
-      <img src="assets/chandan rai.png" alt="Chandan Rai, Founder of Zyrox Media" width="1823" height="2278" onerror="this.style.display='none'">
+      <img src="assets/chandan rai.png" alt="Chandan Rai, Founder of Zyrox Media" width="1823" height="2278">
      </div>
      <div class="fd-chip a"><strong>5+</strong>Years Groundwork</div>
      <div class="fd-chip b"><strong>120+</strong>Brands Scaled</div>
@@ -926,7 +928,7 @@
      <article class="tm-card zrv" style="--i:0">
       <div class="tm-ph">
        <span>VS</span>
-       <img src="assets/vishal singh.png" alt="Vishal Singh, Client Acquisition Specialist at Zyrox Media" width="1823" height="2278" loading="lazy" onerror="this.style.display='none'">
+       <img src="assets/vishal singh.png" alt="Vishal Singh, Client Acquisition Specialist at Zyrox Media" width="1823" height="2278" loading="lazy">
       </div>
       <h3>Vishal Singh</h3>
       <span class="tm-role">Client Acquisition Specialist</span>
@@ -938,7 +940,7 @@
      <article class="tm-card zrv" style="--i:1">
       <div class="tm-ph">
        <span>JS</span>
-       <img src="assets/jeeval.png" alt="Jeeval Singh, Managing Director at Zyrox Media" width="1086" height="1448" loading="lazy" onerror="this.style.display='none'">
+       <img src="assets/jeeval.png" alt="Jeeval Singh, Managing Director at Zyrox Media" width="1086" height="1448" loading="lazy">
       </div>
       <h3>Jeeval Singh</h3>
       <span class="tm-role">Managing Director</span>
@@ -950,7 +952,7 @@
      <article class="tm-card zrv" style="--i:2">
       <div class="tm-ph">
        <span>NS</span>
-       <img src="assets/nitin soni.png" alt="Nitin Soni, Professional Video Editor at Zyrox Media" width="1823" height="2278" loading="lazy" onerror="this.style.display='none'">
+       <img src="assets/nitin soni.png" alt="Nitin Soni, Professional Video Editor at Zyrox Media" width="1823" height="2278" loading="lazy">
       </div>
       <h3>Nitin Soni</h3>
       <span class="tm-role">Professional Video Editor</span>
@@ -962,7 +964,7 @@
      <article class="tm-card zrv" style="--i:3">
       <div class="tm-ph">
        <span>KR</span>
-       <img src="assets/kum kum.png" alt="Kumkum Rai, Social Media Manager &amp; Graphic Designer at Zyrox Media" width="1823" height="2278" loading="lazy" onerror="this.style.display='none'">
+       <img src="assets/kum kum.png" alt="Kumkum Rai, Social Media Manager &amp; Graphic Designer at Zyrox Media" width="1823" height="2278" loading="lazy">
       </div>
       <h3>Kumkum Rai</h3>
       <span class="tm-role">Social Media Manager &amp; Graphic Designer</span>
@@ -974,7 +976,7 @@
      <article class="tm-card zrv" style="--i:4">
       <div class="tm-ph">
        <span>AT</span>
-       <img src="assets/Abhimanyu.png" alt="Abhimanyu Tiwari, AI Generalist at Zyrox Media" width="1086" height="1448" loading="lazy" onerror="this.style.display='none'">
+       <img src="assets/Abhimanyu.png" alt="Abhimanyu Tiwari, AI Generalist at Zyrox Media" width="1086" height="1448" loading="lazy">
       </div>
       <h3>Abhimanyu Tiwari</h3>
       <span class="tm-role">AI Generalist</span>
@@ -1014,6 +1016,12 @@
    c.addEventListener('mouseleave',function(){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')});
   });
 
+  /* ---------- image fallback (replaces inline onerror) ---------- */
+  Z.querySelectorAll('.fd-photo img, .tm-ph img').forEach(function(im){
+   im.addEventListener('error',function(){im.style.display='none'});
+   if(im.complete&&im.naturalWidth===0)im.style.display='none';
+  });
+
   /* ---------- portfolio buttons ---------- */
   Z.querySelectorAll('.pf-btn').forEach(function(b){
    b.addEventListener('click',function(){
@@ -1025,23 +1033,38 @@
   /* ---------- Portfolio Intro (cinematic) ---------- */
   var SPARK='M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z';
   var SPARK_COLORS=['#FFF27A','#FFD60A','#FFB703','#FF9F1C','#FFFFFF'];
-  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-
+  function isSafeAssetPath(u){return typeof u==='string'&&/^(?:assets\/)[a-zA-Z0-9._ %()-]+\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(u.trim())&&u.indexOf('..')===-1}
+  function mk(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined&&txt!==null)n.textContent=txt;return n}
   function openPF(person){
    if(document.querySelector('.pf'))return;
-   var el=document.createElement('div');el.className='pf';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',person.name+' portfolio');
-   var letters='PORTFOLIO'.split('').map(function(c,i){return '<span data-l="'+c+'" style="--d:'+(0.3+i*0.14).toFixed(2)+'s">'+c+'</span>'}).join('');
-   var skillsHtml=person.skills.map(function(s,i){return '<li style="color:'+SPARK_COLORS[i%5]+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="'+SPARK+'"/></svg><span></span></li>'}).join('');
-   el.innerHTML='<div class="pf-bg"></div><div class="pf-streak"></div><div class="pf-grain"></div>'
-   +'<div class="pf-bigwrap"><div class="pf-big">'+letters+'</div><div class="pf-shine">PORTFOLIO</div></div>'
-   +'<div class="pf-tag"><span>'+esc(person.tagline[0])+'</span><span>'+esc(person.tagline[1])+'</span><span>'+esc(person.tagline[2])+'</span></div>'
-   +'<div class="pf-man'+(person.photo?'':' ph')+'">'+(person.photo?'<img src="'+esc(person.photo)+'" alt="'+esc(person.name)+'">':'<span>'+esc(person.initials)+'</span>')+'</div>'
-   +'<div class="pf-hi"><small class="pf-t1"></small><b class="pf-t2"></b></div>'
-   +'<div class="pf-card"><h3 class="pf-t3"></h3><p class="pf-t4"></p></div>'
-   +'<div class="pf-pill"><strong>'+esc(person.stat.n)+'</strong><span>'+esc(person.stat.l[0])+'<br>'+esc(person.stat.l[1])+'</span></div>'
-   +'<ul class="pf-svc">'+skillsHtml+'</ul>'
-   +'<button class="pf-mute" type="button" aria-label="Toggle sound">\uD83D\uDD0A</button>'
-   +'<button class="pf-close" type="button">Close \u2715</button>';
+   var el=mk('div','pf');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',String(person.name||'')+' portfolio');
+   el.appendChild(mk('div','pf-bg'));el.appendChild(mk('div','pf-streak'));el.appendChild(mk('div','pf-grain'));
+   var bigWrap=mk('div','pf-bigwrap'),big=mk('div','pf-big');
+   'PORTFOLIO'.split('').forEach(function(c,i){var s=mk('span',null,c);s.setAttribute('data-l',c);s.style.setProperty('--d',(0.3+i*0.14).toFixed(2)+'s');big.appendChild(s)});
+   bigWrap.appendChild(big);bigWrap.appendChild(mk('div','pf-shine','PORTFOLIO'));el.appendChild(bigWrap);
+   var tagWrap=mk('div','pf-tag');
+   [0,1,2].forEach(function(i){tagWrap.appendChild(mk('span',null,(person.tagline&&person.tagline[i])||''))});
+   el.appendChild(tagWrap);
+   var safePhoto=isSafeAssetPath(person.photo)?person.photo:'';
+   var man=mk('div','pf-man'+(safePhoto?'':' ph'));
+   if(safePhoto){var pImg=document.createElement('img');pImg.src=safePhoto;pImg.alt=String(person.name||'');man.appendChild(pImg)}
+   else{man.appendChild(mk('span',null,String(person.initials||'')))}
+   el.appendChild(man);
+   var hi=mk('div','pf-hi');hi.appendChild(mk('small','pf-t1'));hi.appendChild(mk('b','pf-t2'));el.appendChild(hi);
+   var card=mk('div','pf-card');card.appendChild(mk('h3','pf-t3'));card.appendChild(mk('p','pf-t4'));el.appendChild(card);
+   var pill=mk('div','pf-pill');pill.appendChild(mk('strong',null,String((person.stat&&person.stat.n)||'')));
+   var pillSp=mk('span');pillSp.appendChild(document.createTextNode(String((person.stat&&person.stat.l&&person.stat.l[0])||'')));pillSp.appendChild(document.createElement('br'));pillSp.appendChild(document.createTextNode(String((person.stat&&person.stat.l&&person.stat.l[1])||'')));
+   pill.appendChild(pillSp);el.appendChild(pill);
+   var svc=mk('ul','pf-svc');
+   (person.skills||[]).forEach(function(sk,i){
+    var li=document.createElement('li');li.style.color=SPARK_COLORS[i%5];
+    var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('fill','currentColor');
+    var pt=document.createElementNS('http://www.w3.org/2000/svg','path');pt.setAttribute('d',SPARK);sv.appendChild(pt);
+    li.appendChild(sv);li.appendChild(document.createElement('span'));svc.appendChild(li);
+   });
+   el.appendChild(svc);
+   var muteBtn=mk('button','pf-mute','\uD83D\uDD0A');muteBtn.type='button';muteBtn.setAttribute('aria-label','Toggle sound');el.appendChild(muteBtn);
+   var closeBtn=mk('button','pf-close','Close \u2715');closeBtn.type='button';el.appendChild(closeBtn);
    document.body.appendChild(el);
    /* photo na mile to initials dikhao */
    var manImg=el.querySelector('.pf-man img');
@@ -1425,7 +1448,8 @@
         var img=r.getAttribute('data-img');
         tag.textContent=r.querySelector('.fp-ind').textContent;
         mv.textContent=r.querySelector('.fp-mv').textContent;
-        art.style.backgroundImage=img?'url("'+img+'")':'';art.classList.toggle('img',!!img);
+        var safeImg=img&&/^assets\/[a-zA-Z0-9._ %()-]+\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(img)&&img.indexOf('..')===-1?img:'';
+        art.style.backgroundImage=safeImg?'url("'+safeImg+'")':'';art.classList.toggle('img',!!safeImg);
         var x=e.clientX+30;if(x+W>innerWidth-12)x=e.clientX-W-30;
         tx=x;ty=Math.max(12,Math.min(innerHeight-H-12,e.clientY-H/2));
         if(!run){cx=tx;cy=ty;run=true;loop()}

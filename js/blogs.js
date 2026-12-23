@@ -9,6 +9,167 @@
       var appEl = document.getElementById('app');
       var barEl = document.getElementById('bar');
 
+      var ALLOWED_HTML_TAGS = {
+        a: true, br: true, code: true, div: true, em: true,
+        h2: true, h3: true, h4: true, li: true, ol: true,
+        p: true, strong: true, ul: true
+      };
+      var ALLOWED_HTML_ATTRS = { class: true, href: true, rel: true, target: true };
+
+      var ALLOWED_SVG_TAGS = {
+        circle: 'circle', defs: 'defs', g: 'g', line: 'line',
+        lineargradient: 'linearGradient', path: 'path', polygon: 'polygon',
+        rect: 'rect', stop: 'stop', svg: 'svg', text: 'text'
+      };
+      var ALLOWED_SVG_ATTRS = {
+        cx: 'cx', cy: 'cy', d: 'd', fill: 'fill', 'font-family': 'font-family',
+        'font-size': 'font-size', 'font-weight': 'font-weight', height: 'height',
+        id: 'id', 'letter-spacing': 'letter-spacing', offset: 'offset',
+        opacity: 'opacity', points: 'points', r: 'r', rx: 'rx',
+        'stop-color': 'stop-color', stroke: 'stroke', 'stroke-width': 'stroke-width',
+        transform: 'transform', viewbox: 'viewBox', width: 'width',
+        x: 'x', x1: 'x1', x2: 'x2', y: 'y', y1: 'y1', y2: 'y2'
+      };
+
+      function isSafeRelativeOrHttpsUrl(url) {
+        if (!url) return false;
+        var trimmed = String(url).trim();
+        if (/^(?:[a-zA-Z0-9._-]+\/)*[a-zA-Z0-9._ %()-]+\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(trimmed)) {
+          return trimmed.indexOf('..') === -1;
+        }
+        try {
+          var parsed = new URL(trimmed, window.location.origin);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function isSafeHref(url) {
+        if (!url) return false;
+        var trimmed = String(url).trim();
+        if (trimmed.charAt(0) === '#' || (trimmed.charAt(0) === '/' && trimmed.charAt(1) !== '/')) {
+          return true;
+        }
+        try {
+          var parsed = new URL(trimmed, window.location.origin);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:' ||
+                 parsed.protocol === 'mailto:' || parsed.protocol === 'tel:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+      function cloneSafeHtmlNode(node) {
+        if (node.nodeType === 3) {
+          return document.createTextNode(node.nodeValue || '');
+        }
+        if (node.nodeType !== 1) return null;
+        var tag = node.tagName.toLowerCase();
+        if (!ALLOWED_HTML_TAGS[tag]) return null;
+
+        var out = document.createElement(tag);
+        for (var i = 0; i < node.attributes.length; i++) {
+          var attr = node.attributes[i];
+          var name = attr.name.toLowerCase();
+          if (!ALLOWED_HTML_ATTRS[name]) continue;
+          if (name === 'href') {
+            if (isSafeHref(attr.value)) out.setAttribute('href', attr.value);
+          } else if (name === 'target') {
+            if (attr.value === '_blank') {
+              out.setAttribute('target', '_blank');
+              out.setAttribute('rel', 'noopener noreferrer');
+            }
+          } else if (name === 'rel') {
+            continue;
+          } else {
+            out.setAttribute(name, attr.value);
+          }
+        }
+        for (var j = 0; j < node.childNodes.length; j++) {
+          var child = cloneSafeHtmlNode(node.childNodes[j]);
+          if (child) out.appendChild(child);
+        }
+        return out;
+      }
+
+      function appendSanitizedBody(container, htmlStr) {
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(String(htmlStr || ''), 'text/html');
+        var nodes = doc.body.childNodes;
+        for (var i = 0; i < nodes.length; i++) {
+          var safe = cloneSafeHtmlNode(nodes[i]);
+          if (safe) container.appendChild(safe);
+        }
+      }
+
+      function cloneSafeSvgNode(node) {
+        if (node.nodeType === 3) {
+          return document.createTextNode(node.nodeValue || '');
+        }
+        if (node.nodeType !== 1) return null;
+        var local = node.tagName.toLowerCase();
+        var canonicalTag = ALLOWED_SVG_TAGS[local];
+        if (!canonicalTag) return null;
+
+        var out = document.createElementNS('http://www.w3.org/2000/svg', canonicalTag);
+        for (var i = 0; i < node.attributes.length; i++) {
+          var attr = node.attributes[i];
+          var attrName = attr.name.toLowerCase();
+          var canonicalAttr = ALLOWED_SVG_ATTRS[attrName];
+          if (!canonicalAttr) continue;
+          var val = attr.value;
+          if (attrName === 'fill' && /url\(/i.test(val) && !/^url\(#[a-zA-Z0-9_-]+\)$/.test(val.trim())) {
+            continue;
+          }
+          out.setAttribute(canonicalAttr, val);
+        }
+        for (var j = 0; j < node.childNodes.length; j++) {
+          var child = cloneSafeSvgNode(node.childNodes[j]);
+          if (child) out.appendChild(child);
+        }
+        return out;
+      }
+
+      function appendSafeCover(container, coverMarkup) {
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(String(coverMarkup || ''), 'text/html');
+        var root = doc.body.firstElementChild;
+        if (!root) return;
+        var tag = root.tagName.toLowerCase();
+        if (tag === 'img') {
+          var src = root.getAttribute('src') || '';
+          if (!isSafeRelativeOrHttpsUrl(src)) return;
+          var img = document.createElement('img');
+          img.src = src;
+          img.alt = root.getAttribute('alt') || '';
+          img.className = 'cover-img';
+          img.style.width = '100%';
+          img.style.height = '100%';
+          img.style.objectFit = 'cover';
+          img.width = 800;
+          img.height = 450;
+          container.appendChild(img);
+        } else if (tag === 'svg') {
+          var safeSvg = cloneSafeSvgNode(root);
+          if (safeSvg) container.appendChild(safeSvg);
+        }
+      }
+
+      function navigateToSlug(slug) {
+        if (!slug) return;
+        if (/^[a-zA-Z0-9_-]+$/.test(slug)) {
+          window.location.hash = '#' + slug;
+        }
+      }
+
       // Scroll Progress Bar
       window.addEventListener('scroll', function () {
         var docHeight = document.documentElement.scrollHeight - window.innerHeight;
@@ -47,173 +208,264 @@
         }
       }
 
-      // Render List View
+      function createStatItem(value, label) {
+        var item = el('div', 'hero-stats-item');
+        item.appendChild(el('b', null, value));
+        item.appendChild(el('span', null, label));
+        return item;
+      }
+
+      function createReadLink(slug, readTime) {
+        var a = el('a', 'read-btn', readTime + ' \u2192');
+        a.href = '#' + encodeURIComponent(slug);
+        a.style.color = 'var(--accent)';
+        a.style.fontWeight = '700';
+        a.style.textDecoration = 'none';
+        return a;
+      }
+
+      // Render List View using safe DOM APIs (no innerHTML sinks)
       function renderList() {
         var categories = ['All', 'Local SEO', 'Performance Ads', 'Social Media', 'Web Architecture', 'Case Studies'];
+        var queryLower = searchQuery.toLowerCase();
 
         var filtered = POSTS.filter(function (post) {
-          var matchCat = currentCategory === 'All' || 
-                         post.category === currentCategory || 
+          var matchCat = currentCategory === 'All' ||
+                         post.category === currentCategory ||
                          post.tag.toLowerCase().indexOf(currentCategory.toLowerCase()) !== -1;
-          var matchQ = !searchQuery || 
-                       post.title.toLowerCase().indexOf(searchQuery.toLowerCase()) !== -1 || 
-                       post.desc.toLowerCase().indexOf(searchQuery.toLowerCase()) !== -1 ||
-                       post.tag.toLowerCase().indexOf(searchQuery.toLowerCase()) !== -1;
+          var matchQ = !queryLower ||
+                       post.title.toLowerCase().indexOf(queryLower) !== -1 ||
+                       post.desc.toLowerCase().indexOf(queryLower) !== -1 ||
+                       post.tag.toLowerCase().indexOf(queryLower) !== -1;
           return matchCat && matchQ;
         });
 
-        var featPost = (!searchQuery && currentCategory === 'All') ? (POSTS.find(function(p){ return p.featured; }) || POSTS[0]) : null;
-        var gridPosts = featPost ? filtered.filter(function(p){ return p.id !== featPost.id; }) : filtered;
+        var featPost = (!searchQuery && currentCategory === 'All') ? (POSTS.find(function (p) { return p.featured; }) || POSTS[0]) : null;
+        var gridPosts = featPost ? filtered.filter(function (p) { return p.id !== featPost.id; }) : filtered;
 
-        var html = '<div class="hero-glow-wrap">' +
-          '<div class="wrap hero-section">' +
-            '<div class="eyebrow">LUCKNOW\'S DIGITAL GROWTH JOURNAL</div>' +
-            '<h1>Data-Driven Insights &amp; <span class="g">Growth Playbooks</span></h1>' +
-            '<p class="sub">Battle-tested strategies on Local SEO in Lucknow, high-ROAS Meta Ads, viral video production, and conversion architecture from the Zyrox Media team.</p>' +
-            '<div class="hero-stats">' +
-              '<div class="hero-stats-item"><b>50+</b><span>Playbooks Published</span></div>' +
-              '<div class="hero-stats-item"><b>10M+</b><span>Organic Impressions</span></div>' +
-              '<div class="hero-stats-item"><b>₹15Cr+</b><span>Client Pipeline Value</span></div>' +
-              '<div class="hero-stats-item"><b>5.2x</b><span>Average Meta ROAS</span></div>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
+        var frag = document.createDocumentFragment();
 
-        '<div class="tick-wrap" aria-hidden="true">' +
-          '<div class="tick-track">' +
-            '<span>Local SEO Lucknow</span>' +
-            '<span>Meta Performance Ads</span>' +
-            '<span>Video Content Shoots</span>' +
-            '<span>Website CRO</span>' +
-            '<span>Direct WhatsApp Funnels</span>' +
-            '<span>Brand Authority</span>' +
-            '<span>Local SEO Lucknow</span>' +
-            '<span>Meta Performance Ads</span>' +
-            '<span>Video Content Shoots</span>' +
-            '<span>Website CRO</span>' +
-            '<span>Direct WhatsApp Funnels</span>' +
-            '<span>Brand Authority</span>' +
-          '</div>' +
-        '</div>' +
+        // Hero section
+        var heroGlow = el('div', 'hero-glow-wrap');
+        var heroSection = el('div', 'wrap hero-section');
+        heroSection.appendChild(el('div', 'eyebrow', "LUCKNOW'S DIGITAL GROWTH JOURNAL"));
+        var h1 = el('h1');
+        h1.appendChild(document.createTextNode('Data-Driven Insights & '));
+        h1.appendChild(el('span', 'g', 'Growth Playbooks'));
+        heroSection.appendChild(h1);
+        heroSection.appendChild(el('p', 'sub', 'Battle-tested strategies on Local SEO in Lucknow, high-ROAS Meta Ads, viral video production, and conversion architecture from the Zyrox Media team.'));
 
-        '<div class="wrap">' +
-          '<div class="tools-container">' +
-            '<div class="search-row">' +
-              '<div class="search-box">' +
-                '<span class="material-symbols-outlined search-icon">search</span>' +
-                '<input type="text" id="blogSearch" placeholder="Search growth playbooks, local SEO guides, ad strategies..." value="' + searchQuery + '">' +
-                '<button class="search-clear" id="searchClear" style="display:' + (searchQuery ? 'block' : 'none') + '">&times;</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="chips-row">' +
-              categories.map(function (c) {
-                return '<button class="chip ' + (currentCategory === c ? 'on' : '') + '" data-cat="' + c + '">' + c + '</button>';
-              }).join('') +
-            '</div>' +
-          '</div>';
+        var heroStats = el('div', 'hero-stats');
+        heroStats.appendChild(createStatItem('50+', 'Playbooks Published'));
+        heroStats.appendChild(createStatItem('10M+', 'Organic Impressions'));
+        heroStats.appendChild(createStatItem('\u20B915Cr+', 'Client Pipeline Value'));
+        heroStats.appendChild(createStatItem('5.2x', 'Average Meta ROAS'));
+        heroSection.appendChild(heroStats);
+        heroGlow.appendChild(heroSection);
+        frag.appendChild(heroGlow);
 
+        // Ticker band
+        var tickWrap = el('div', 'tick-wrap');
+        tickWrap.setAttribute('aria-hidden', 'true');
+        var tickTrack = el('div', 'tick-track');
+        var tickerItems = [
+          'Local SEO Lucknow', 'Meta Performance Ads', 'Video Content Shoots',
+          'Website CRO', 'Direct WhatsApp Funnels', 'Brand Authority'
+        ];
+        tickerItems.concat(tickerItems).forEach(function (label) {
+          tickTrack.appendChild(el('span', null, label));
+        });
+        tickWrap.appendChild(tickTrack);
+        frag.appendChild(tickWrap);
+
+        // Main wrap
+        var wrap = el('div', 'wrap');
+
+        // Tools / search / filter chips
+        var tools = el('div', 'tools-container');
+        var searchRow = el('div', 'search-row');
+        var searchBox = el('div', 'search-box');
+        searchBox.appendChild(el('span', 'material-symbols-outlined search-icon', 'search'));
+
+        var searchInput = document.createElement('input');
+        searchInput.type = 'text';
+        searchInput.id = 'blogSearch';
+        searchInput.maxLength = 120;
+        searchInput.placeholder = 'Search growth playbooks, local SEO guides, ad strategies...';
+        searchInput.value = searchQuery;
+        searchBox.appendChild(searchInput);
+
+        var clearBtn = el('button', 'search-clear', '\u00D7');
+        clearBtn.type = 'button';
+        clearBtn.id = 'searchClear';
+        clearBtn.style.display = searchQuery ? 'block' : 'none';
+        searchBox.appendChild(clearBtn);
+        searchRow.appendChild(searchBox);
+        tools.appendChild(searchRow);
+
+        var chipsRow = el('div', 'chips-row');
+        categories.forEach(function (c) {
+          var chip = el('button', 'chip' + (currentCategory === c ? ' on' : ''), c);
+          chip.type = 'button';
+          chip.setAttribute('data-cat', c);
+          chipsRow.appendChild(chip);
+        });
+        tools.appendChild(chipsRow);
+        wrap.appendChild(tools);
+
+        // Featured post
         if (featPost) {
-          html += '<div class="feat-card" onclick="location.hash=\'#' + featPost.slug + '\'">' +
-            '<div class="feat-cover">' + featPost.coverSvg + '</div>' +
-            '<div class="feat-content">' +
-              '<div class="tag">' + featPost.tag + '</div>' +
-              '<h2>' + featPost.title + '</h2>' +
-              '<p>' + featPost.desc + '</p>' +
-              '<div class="card-meta">' +
-                '<span>By <b>' + featPost.author + '</b> • ' + featPost.date + '</span>' +
-                '<a href="#' + featPost.slug + '" class="read-btn" style="color:var(--accent);font-weight:700;text-decoration:none;">' + featPost.readTime + ' →</a>' +
-              '</div>' +
-            '</div>' +
-          '</div>';
+          var featCard = el('div', 'feat-card');
+          featCard.setAttribute('data-slug', featPost.slug);
+          var featCover = el('div', 'feat-cover');
+          appendSafeCover(featCover, featPost.coverSvg);
+          featCard.appendChild(featCover);
+
+          var featContent = el('div', 'feat-content');
+          featContent.appendChild(el('div', 'tag', featPost.tag));
+          featContent.appendChild(el('h2', null, featPost.title));
+          featContent.appendChild(el('p', null, featPost.desc));
+
+          var featMeta = el('div', 'card-meta');
+          var bySpan = document.createElement('span');
+          bySpan.appendChild(document.createTextNode('By '));
+          bySpan.appendChild(el('b', null, featPost.author));
+          bySpan.appendChild(document.createTextNode(' \u2022 ' + featPost.date));
+          featMeta.appendChild(bySpan);
+          featMeta.appendChild(createReadLink(featPost.slug, featPost.readTime));
+          featContent.appendChild(featMeta);
+          featCard.appendChild(featContent);
+          wrap.appendChild(featCard);
         }
 
+        // Blog grid or empty state
         if (gridPosts.length > 0) {
-          html += '<div class="blog-grid" id="blogGrid">' +
-            gridPosts.map(function (p) {
-              return '<article class="card" onclick="location.hash=\'#' + p.slug + '\'">' +
-                '<div class="card-cover">' + p.coverSvg + '</div>' +
-                '<div class="card-body">' +
-                  '<div class="tag">' + p.tag + '</div>' +
-                  '<h3>' + p.title + '</h3>' +
-                  '<p>' + p.desc + '</p>' +
-                  '<div class="card-meta">' +
-                    '<span>' + p.date + '</span>' +
-                    '<a href="#' + p.slug + '" class="read-btn" style="color:var(--accent);font-weight:700;text-decoration:none;">' + p.readTime + ' →</a>' +
-                  '</div>' +
-                '</div>' +
-              '</article>';
-            }).join('') +
-          '</div>';
+          var grid = el('div', 'blog-grid');
+          grid.id = 'blogGrid';
+          gridPosts.forEach(function (p) {
+            var card = el('article', 'card');
+            card.setAttribute('data-slug', p.slug);
+
+            var cover = el('div', 'card-cover');
+            appendSafeCover(cover, p.coverSvg);
+            card.appendChild(cover);
+
+            var body = el('div', 'card-body');
+            body.appendChild(el('div', 'tag', p.tag));
+            body.appendChild(el('h3', null, p.title));
+            body.appendChild(el('p', null, p.desc));
+
+            var meta = el('div', 'card-meta');
+            meta.appendChild(el('span', null, p.date));
+            meta.appendChild(createReadLink(p.slug, p.readTime));
+            body.appendChild(meta);
+            card.appendChild(body);
+            grid.appendChild(card);
+          });
+          wrap.appendChild(grid);
         } else {
-          html += '<div class="empty-state">' +
-            '<span class="material-symbols-outlined">menu_book</span>' +
-            '<h3>No matching playbooks found</h3>' +
-            '<p>Try searching for a different keyword or reset filters to view all articles.</p>' +
-            '<button class="btn-gold" style="margin-top:16px;" id="resetBtn">View All Articles</button>' +
-          '</div>';
+          var empty = el('div', 'empty-state');
+          empty.appendChild(el('span', 'material-symbols-outlined', 'menu_book'));
+          empty.appendChild(el('h3', null, 'No matching playbooks found'));
+          empty.appendChild(el('p', null, 'Try searching for a different keyword or reset filters to view all articles.'));
+          var resetBtn = el('button', 'btn-gold', 'View All Articles');
+          resetBtn.type = 'button';
+          resetBtn.id = 'resetBtn';
+          resetBtn.style.marginTop = '16px';
+          empty.appendChild(resetBtn);
+          wrap.appendChild(empty);
         }
 
-        html += '<div class="band-wrap">' +
-          '<div class="band">' +
-            '<div>' +
-              '<h2>Ready to Scale Your Brand in Lucknow & Beyond?</h2>' +
-              '<p>Book a confidential 30-minute growth audit with Founder Chandan Rai to uncover your biggest revenue leaks.</p>' +
-            '</div>' +
-            '<a href="/contact" class="band-btn">Claim Free Audit →</a>' +
-          '</div>' +
-        '</div>' +
-        '</div>';
+        // Bottom CTA band
+        var bandWrap = el('div', 'band-wrap');
+        var band = el('div', 'band');
+        var bandText = document.createElement('div');
+        bandText.appendChild(el('h2', null, 'Ready to Scale Your Brand in Lucknow & Beyond?'));
+        bandText.appendChild(el('p', null, 'Book a confidential 30-minute growth audit with Founder Chandan Rai to uncover your biggest revenue leaks.'));
+        band.appendChild(bandText);
+        var bandBtn = el('a', 'band-btn', 'Claim Free Audit \u2192');
+        bandBtn.href = '/contact';
+        band.appendChild(bandBtn);
+        bandWrap.appendChild(band);
+        wrap.appendChild(bandWrap);
 
-        appEl.innerHTML = html;
+        frag.appendChild(wrap);
+        appEl.replaceChildren(frag);
         bindListEvents();
       }
 
-      // Render Article View
+      // Render Article View using safe DOM APIs and allowlist sanitizer
       function renderArticle(post) {
-        var html = '<div class="art-container">' +
-          '<a class="art-back" onclick="location.hash=\'#blogs\'" href="#blogs">' +
-            '<span class="material-symbols-outlined" style="font-size:1.2rem;">arrow_back</span>' +
-            'Back to All Playbooks' +
-          '</a>' +
+        var container = el('div', 'art-container');
 
-          '<div class="art-header">' +
-            '<div class="tag" style="margin-bottom:12px;">' + post.tag + '</div>' +
-            '<h1>' + post.title + '</h1>' +
-            '<div class="art-meta-bar">' +
-              '<div class="author-badge">' +
-                '<span class="material-symbols-outlined" style="color:var(--accent);">person</span>' +
-                '<span>' + post.author + ' (' + post.authorRole + ')</span>' +
-              '</div>' +
-              '<span>•</span>' +
-              '<span>' + post.date + '</span>' +
-              '<span>•</span>' +
-              '<span style="color:var(--accent);font-weight:600;">' + post.readTime + '</span>' +
-            '</div>' +
-          '</div>' +
+        var backTop = el('a', 'art-back');
+        backTop.href = '#blogs';
+        var backIcon = el('span', 'material-symbols-outlined', 'arrow_back');
+        backIcon.style.fontSize = '1.2rem';
+        backTop.appendChild(backIcon);
+        backTop.appendChild(document.createTextNode('Back to All Playbooks'));
+        container.appendChild(backTop);
 
-          '<div class="art-cover-wrap">' +
-            post.coverSvg +
-          '</div>' +
+        var header = el('div', 'art-header');
+        var tag = el('div', 'tag', post.tag);
+        tag.style.marginBottom = '12px';
+        header.appendChild(tag);
+        header.appendChild(el('h1', null, post.title));
 
-          '<div class="art-content">' +
-            post.body +
-          '</div>' +
+        var metaBar = el('div', 'art-meta-bar');
+        var badge = el('div', 'author-badge');
+        var personIcon = el('span', 'material-symbols-outlined', 'person');
+        personIcon.style.color = 'var(--accent)';
+        badge.appendChild(personIcon);
+        badge.appendChild(el('span', null, post.author + ' (' + post.authorRole + ')'));
+        metaBar.appendChild(badge);
+        metaBar.appendChild(el('span', null, '\u2022'));
+        metaBar.appendChild(el('span', null, post.date));
+        metaBar.appendChild(el('span', null, '\u2022'));
+        var rt = el('span', null, post.readTime);
+        rt.style.color = 'var(--accent)';
+        rt.style.fontWeight = '600';
+        metaBar.appendChild(rt);
+        header.appendChild(metaBar);
+        container.appendChild(header);
 
-          '<div class="art-cta-card">' +
-            '<h3>Want Zyrox Media to Implement This For Your Business?</h3>' +
-            '<p>Skip the painful trial-and-error. Let Lucknow\'s premier performance growth team engineer your custom marketing engine.</p>' +
-            '<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">' +
-              '<a href="/contact" class="btn-gold">Book Growth Strategy Call →</a>' +
-              '<a href="tel:+919455495623" class="btn-gold" style="background:none;border:1px solid var(--accent);color:var(--accent);">Call: +91 9455495623</a>' +
-            '</div>' +
-          '</div>' +
+        var coverWrap = el('div', 'art-cover-wrap');
+        appendSafeCover(coverWrap, post.coverSvg);
+        container.appendChild(coverWrap);
 
-          '<div style="margin-top:40px;text-align:center;">' +
-            '<a class="art-back" onclick="location.hash=\'#blogs\'" href="#blogs">← Back to All Playbooks</a>' +
-          '</div>' +
-        '</div>';
+        var content = el('div', 'art-content');
+        appendSanitizedBody(content, post.body);
+        container.appendChild(content);
 
-        appEl.innerHTML = html;
+        var cta = el('div', 'art-cta-card');
+        cta.appendChild(el('h3', null, 'Want Zyrox Media to Implement This For Your Business?'));
+        cta.appendChild(el('p', null, "Skip the painful trial-and-error. Let Lucknow's premier performance growth team engineer your custom marketing engine."));
+        var ctaBtns = document.createElement('div');
+        ctaBtns.style.display = 'flex';
+        ctaBtns.style.gap = '16px';
+        ctaBtns.style.justifyContent = 'center';
+        ctaBtns.style.flexWrap = 'wrap';
+        var bookBtn = el('a', 'btn-gold', 'Book Growth Strategy Call \u2192');
+        bookBtn.href = '/contact';
+        ctaBtns.appendChild(bookBtn);
+        var callBtn = el('a', 'btn-gold', 'Call: +91 9455495623');
+        callBtn.href = 'tel:+919455495623';
+        callBtn.style.background = 'none';
+        callBtn.style.border = '1px solid var(--accent)';
+        callBtn.style.color = 'var(--accent)';
+        ctaBtns.appendChild(callBtn);
+        cta.appendChild(ctaBtns);
+        container.appendChild(cta);
+
+        var backWrap = document.createElement('div');
+        backWrap.style.marginTop = '40px';
+        backWrap.style.textAlign = 'center';
+        var backBottom = el('a', 'art-back', '\u2190 Back to All Playbooks');
+        backBottom.href = '#blogs';
+        backWrap.appendChild(backBottom);
+        container.appendChild(backWrap);
+
+        appEl.replaceChildren(container);
       }
 
       // Event Bindings
@@ -222,7 +474,7 @@
         var sClear = document.getElementById('searchClear');
         if (sInput) {
           sInput.addEventListener('input', function (e) {
-            searchQuery = e.target.value.trim();
+            searchQuery = e.target.value.slice(0, 120).trim();
             if (sClear) sClear.style.display = searchQuery ? 'block' : 'none';
             renderList();
             var newInput = document.getElementById('blogSearch');
@@ -252,6 +504,13 @@
           btn.addEventListener('click', function () {
             currentCategory = btn.getAttribute('data-cat') || 'All';
             renderList();
+          });
+        });
+
+        document.querySelectorAll('.feat-card[data-slug], .card[data-slug]').forEach(function (card) {
+          card.addEventListener('click', function (e) {
+            if (e.target.closest('a')) return;
+            navigateToSlug(card.getAttribute('data-slug'));
           });
         });
 

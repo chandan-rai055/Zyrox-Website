@@ -55,76 +55,138 @@
       const card = document.getElementById('ct-card');
       const wa = document.getElementById('ct-wa');
 
+      const ALLOWED_SERVICES = new Set([
+        'Social Media Management',
+        'Content Shoot & Editing',
+        'Graphic Design',
+        'Website Design & Development',
+        'SEO',
+        'Blogs',
+        'Meta Ads',
+        'Content Calendar & Tracking'
+      ]);
+      const SUBMIT_COOLDOWN_MS = 15000;
+      let isSubmitting = false;
+      let lastSubmitAt = 0;
+
+      function cleanText(val, maxLen) {
+        return String(val || '')
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+          .trim()
+          .slice(0, maxLen);
+      }
+
+      function isValidPhone(phone) {
+        if (!/^[+\d\s\-()]{7,20}$/.test(phone)) return false;
+        const digits = phone.replace(/\D/g, '');
+        return digits.length >= 7 && digits.length <= 15;
+      }
+
+      function isValidEmail(email) {
+        return email.length <= 120 && /^[^\s@<>()[\]\\,;:'"]+@[^\s@<>()[\]\\,;:'"]+\.[^\s@<>()[\]\\,;:'"]{2,}$/.test(email);
+      }
+
+      function getSelectedServices() {
+        return Array.from(document.querySelectorAll('#ct-services input:checked'))
+          .map(function (i) { return i.value; })
+          .filter(function (v) { return ALLOWED_SERVICES.has(v); })
+          .join(', ');
+      }
+
       if (wa) {
         wa.addEventListener('click', function () {
           err.textContent = '';
-          const name = f.name.value.trim();
-          const phone = f.phone.value.trim();
-          if (!name || !phone) {
-            err.textContent = 'Please enter your name and phone number.';
+          const name = cleanText(f.name.value, 100);
+          const phone = cleanText(f.phone.value, 20);
+          const email = cleanText(f.email.value, 120);
+          const business = cleanText(f.business.value, 120);
+          const message = cleanText(f.message.value, 1500);
+
+          if (name.length < 2 || !isValidPhone(phone)) {
+            err.textContent = 'Please enter a valid name and phone number.';
             return;
           }
-          const sv = [].map.call(document.querySelectorAll('#ct-services input:checked'), function (i) {
-            return i.value;
-          }).join(', ');
+          if (email && !isValidEmail(email)) {
+            err.textContent = 'Please enter a valid email address.';
+            return;
+          }
 
+          const sv = getSelectedServices();
           const t = 'Hi Zyrox Media, I would like to enquire about your services.\n\n' +
             'Name: ' + name + '\nPhone: ' + phone +
-            (f.email.value.trim() ? '\nEmail: ' + f.email.value.trim() : '') +
-            (f.business.value.trim() ? '\nBusiness: ' + f.business.value.trim() : '') +
+            (email ? '\nEmail: ' + email : '') +
+            (business ? '\nBusiness: ' + business : '') +
             (sv ? '\nServices: ' + sv : '') +
-            (f.message.value.trim() ? '\nMessage: ' + f.message.value.trim() : '');
+            (message ? '\nMessage: ' + message : '');
 
-          window.open('https://wa.me/919455495623?text=' + encodeURIComponent(t), '_blank', 'noopener');
+          window.open('https://wa.me/919455495623?text=' + encodeURIComponent(t), '_blank', 'noopener,noreferrer');
         });
       }
 
       f.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (isSubmitting) return;
         err.textContent = '';
-        const name = f.name.value.trim();
-        const phone = f.phone.value.trim();
-        const email = f.email.value.trim();
 
-        if (!name || !phone) {
-          err.textContent = 'Please enter your name and phone number.';
+        const now = Date.now();
+        if (now - lastSubmitAt < SUBMIT_COOLDOWN_MS) {
+          err.textContent = 'Please wait a few seconds before submitting again.';
           return;
         }
-        if (email && !/^\S+@\S+\.\S+$/.test(email)) {
+
+        const name = cleanText(f.name.value, 100);
+        const phone = cleanText(f.phone.value, 20);
+        const email = cleanText(f.email.value, 120);
+        const business = cleanText(f.business.value, 120);
+        const message = cleanText(f.message.value, 1500);
+
+        if (name.length < 2 || !isValidPhone(phone)) {
+          err.textContent = 'Please enter a valid name and phone number.';
+          return;
+        }
+        if (email && !isValidEmail(email)) {
           err.textContent = 'Please enter a valid email address.';
           return;
         }
         if (f.botcheck && f.botcheck.checked) return;
 
-        const sv = [].map.call(document.querySelectorAll('#ct-services input:checked'), function (i) {
-          return i.value;
-        }).join(', ');
+        const sv = getSelectedServices();
 
         const data = {
           access_key: f.access_key.value,
-          subject: f.subject.value,
-          from_name: f.from_name.value,
+          subject: 'New enquiry from Zyrox Media website',
+          from_name: 'Zyrox Media Website',
           name: name,
           phone: phone,
           email: email || 'Not provided',
-          business: f.business.value.trim() || 'Not provided',
+          business: business || 'Not provided',
           services: sv || 'Not selected',
-          message: f.message.value.trim() || 'Not provided'
+          message: message || 'Not provided'
         };
 
         if (email) data.replyto = email;
 
+        isSubmitting = true;
+        lastSubmitAt = now;
         btn.disabled = true;
         bt.textContent = 'Sending...';
+
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
 
         fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          referrerPolicy: 'strict-origin-when-cross-origin',
+          signal: controller ? controller.signal : undefined,
           body: JSON.stringify(data)
         })
-          .then(function (r) { return r.json(); })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
           .then(function (j) {
-            if (j.success) {
+            if (j && j.success === true) {
               card.classList.add('sent');
               f.reset();
             } else {
@@ -135,6 +197,8 @@
             err.textContent = 'Network error. Please try again or WhatsApp us.';
           })
           .finally(function () {
+            if (timeoutId) clearTimeout(timeoutId);
+            isSubmitting = false;
             btn.disabled = false;
             bt.textContent = 'Send Message';
           });
