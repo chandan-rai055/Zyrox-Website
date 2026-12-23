@@ -3449,6 +3449,8 @@ h1, h2, h3, h4, h5, h6 {
 .ft-ct{display:grid;gap:16px;font-size:15px}
 .ft-ct strong{font:600 16px 'Outfit',sans-serif}
 .ft-ct a{display:inline-flex;align-items:center;gap:12px;color:#e6e6e8;transition:color .25s,transform .3s}
+.ft-ct a.ft-loc{align-items:flex-start;line-height:1.45}
+.ft-ct a.ft-loc span{min-width:0}
 .ft-ct a:hover{color:var(--y);transform:translateX(6px)}
 .ft-ct a b{width:32px;height:32px;border-radius:10px;background:#1a1b1e;color:var(--y);display:grid;place-items:center;font-size:15px;flex:none}
 .ft-ct a:hover b{animation:ftWig .5s}
